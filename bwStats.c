@@ -97,7 +97,7 @@ static struct vals_t *getVals(bigWigFile_t *fp, bwOverlapBlock_t *o, int i, uint
 
     p = buf;
     // stop before a partial record at the end of the block
-    while(((uLongf) ((char*)p - (char*)buf)) + 32 < sz) {
+    while(((uLongf) ((char*)p - (char*)buf)) + 32 <= sz) {
         vtid = p[0];
         vstart = p[1];
         vend = p[2];
