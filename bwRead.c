@@ -174,7 +174,7 @@ error:
 }
 
 static void destroyChromList(chromList_t *cl) {
-    uint32_t i;
+    uint64_t i;
     if(!cl) return;
     if(cl->nKeys && cl->chrom) {
         for(i=0; i<cl->nKeys; i++) {
@@ -264,6 +264,8 @@ static chromList_t *bwReadChromList(bigWigFile_t *bw) {
     if(bwRead((void*) &keySize, sizeof(uint32_t), 1, bw) != 1) goto error;
     if(bwRead((void*) &valueSize, sizeof(uint32_t), 1, bw) != 1) goto error;
     if(bwRead((void*) &itemCount, sizeof(uint64_t), 1, bw) != 1) goto error;
+
+    if(itemCount > 1000000000) goto error;  // enforce a maximum number to avoid malicious files blowing up memory
 
     cl->nKeys = itemCount;
     cl->chrom = calloc(itemCount, sizeof(char*));
