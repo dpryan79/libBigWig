@@ -60,6 +60,7 @@ static bwZoomHdr_t *bwReadZoomHdrs(bigWigFile_t *bw) {
     uint16_t i;
     bwZoomHdr_t *zhdr = malloc(sizeof(bwZoomHdr_t));
     if(!zhdr) return NULL;
+    zhdr->idx = NULL;
     uint32_t *level = malloc(bw->hdr->nLevels * sizeof(uint64_t));
     if(!level) {
         free(zhdr);
@@ -96,8 +97,10 @@ static bwZoomHdr_t *bwReadZoomHdrs(bigWigFile_t *bw) {
     return zhdr;
 
 error:
-    for(i=0; i<bw->hdr->nLevels; i++) {
-        if(zhdr->idx[i]) bwDestroyIndex(zhdr->idx[i]);
+    if(zhdr->idx) {
+        for(i=0; i<bw->hdr->nLevels; i++) {
+            if(zhdr->idx[i]) bwDestroyIndex(zhdr->idx[i]);
+        }
     }
     free(zhdr);
     free(level);
@@ -112,8 +115,10 @@ static void bwHdrDestroy(bigWigHdr_t *hdr) {
         free(hdr->zoomHdrs->level);
         free(hdr->zoomHdrs->dataOffset);
         free(hdr->zoomHdrs->indexOffset);
-        for(i=0; i<hdr->nLevels; i++) {
-            if(hdr->zoomHdrs->idx[i]) bwDestroyIndex(hdr->zoomHdrs->idx[i]);
+        if(hdr->zoomHdrs->idx) {
+            for(i=0; i<hdr->nLevels; i++) {
+                if(hdr->zoomHdrs->idx[i]) bwDestroyIndex(hdr->zoomHdrs->idx[i]);
+            }
         }
         free(hdr->zoomHdrs->idx);
         free(hdr->zoomHdrs);
