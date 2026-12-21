@@ -248,3 +248,7 @@ There are currently two python interfaces that make use of libBigWig: [pyBigWig]
 If you want to compile without remote file access (e.g., you don't have curl installed), then you can append `-DNOCURL` to the `CFLAGS` line in the `Makefile`. You will also need to remove `-lcurl` from the `LIBS` line.
 
 If you are building libBigWig using CMake you can instead pass `-DWITH_CURL=OFF` when calling CMake at configuration time.
+
+# Limitations
+
+Starting in version 0.4.12 there is a maximum of 1 billion supported contigs. Please raise an issue if this is too small. This was added to guard against malicious files causing programs to use excessive memory and crash things.
