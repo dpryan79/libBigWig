@@ -392,7 +392,7 @@ bwOverlappingIntervals_t *bwGetOverlappingIntervalsCore(bigWigFile_t *fp, bwOver
     uint64_t i;
     uint16_t j;
     int compressed = 0, rv;
-    uLongf sz = fp->hdr->bufSize, tmp;
+    uLongf sz = fp->hdr->bufSize, tmp, isz;
     void *buf = NULL, *compBuf = NULL;
     uint32_t start = 0, end , *p;
     float value;
@@ -426,10 +426,19 @@ bwOverlappingIntervals_t *bwGetOverlappingIntervalsCore(bigWigFile_t *fp, bwOver
             if(rv != Z_OK) goto error;
         } else {
             buf = compBuf;
+            tmp = o->size[i];
         }
 
-        //TODO: ensure that tmp is large enough!
+        //The block must hold its 24-byte header and every item the header claims
+        if(tmp < 24) goto error;
         bwFillDataHdr(&hdr, buf);
+        switch(hdr.type) {
+            case 1: isz = 12; break;
+            case 2: isz = 8; break;
+            case 3: isz = 4; break;
+            default: isz = 0; break; //rejected by the item loop below, as before
+        }
+        if((uint64_t) hdr.nItems * isz > (uint64_t) tmp - 24) goto error;
 
         p = ((uint32_t*) buf);
         p += 6;
@@ -437,7 +446,6 @@ bwOverlappingIntervals_t *bwGetOverlappingIntervalsCore(bigWigFile_t *fp, bwOver
 
         if(hdr.type == 3) start = hdr.start - hdr.step;
 
-        //FIXME: We should ensure that sz is large enough to hold nItems of the given type
         for(j=0; j<hdr.nItems; j++) {
             switch(hdr.type) {
             case 1:
@@ -525,11 +533,14 @@ bbOverlappingEntries_t *bbGetOverlappingEntriesCore(bigWigFile_t *fp, bwOverlapB
 
         bufEnd = (char*)buf + tmp;
         while(buf < bufEnd) {
+            //Each entry is 12 bytes followed by a NUL-terminated string, all inside the block
+            if((char*)bufEnd - (char*)buf < 13) goto error;
             entryTid = ((uint32_t*)buf)[0];
             start = ((uint32_t*)buf)[1];
             end = ((uint32_t*)buf)[2];
             buf = (char*)buf + 12;
             str = (char*)buf;
+            if(!memchr(str, '\0', (char*)bufEnd - str)) goto error;
             slen = strlen(str) + 1;
             buf = (char*)buf + slen;
 
