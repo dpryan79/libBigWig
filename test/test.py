@@ -45,6 +45,11 @@ def test_creation_from_scratch():
             assert md5sum == "c00d953e9bc45ee166265e7789fbe5af"
 
 
+def test_summary():
+    with TemporaryDirectory(prefix="libbigwig-test") as tmpdir:
+        check_call([test_bin + "/testSummary", os.path.join(tmpdir, "output.bw")])
+
+
 def remote_test2():
     ## Ensure that we can properly parse chromosome trees with non-leaf nodes
     # The UCSC FTP site is timing out for OSX!
@@ -84,6 +89,7 @@ if __name__ == "__main__":
     remote_http_test()
     test_recreating_file()
     test_creation_from_scratch()
+    test_summary()
     remote_test2()
     test_bigbed()
 

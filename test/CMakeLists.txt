@@ -1,7 +1,7 @@
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-set(LOCAL_TEST_TARGETS "exampleWrite;testBigBed;testIterator;testLocal;testWrite")
+set(LOCAL_TEST_TARGETS "exampleWrite;testBigBed;testIterator;testLocal;testSummary;testWrite")
 
 set(REMOTE_TEST_TARGETS "testRemote;testRemoteManyContigs")
 

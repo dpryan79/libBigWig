@@ -67,7 +67,7 @@ int bwCreateHdr(bigWigFile_t *fp, int32_t maxZooms) {
 
     hdr->bufSize = 32768; //When the file is finalized this is reset if fp->writeBuffer->compressPsz is 0!
     hdr->minVal = DBL_MAX;
-    hdr->maxVal = DBL_MIN;
+    hdr->maxVal = -DBL_MAX;
     fp->hdr = hdr;
     fp->writeBuffer->blockSize = 64;
 
@@ -361,7 +361,7 @@ static int flushBuffer(bigWigFile_t *fp) {
 
 static void updateStats(bigWigFile_t *fp, uint32_t span, float val) {
     if(val < fp->hdr->minVal) fp->hdr->minVal = val;
-    else if(val > fp->hdr->maxVal) fp->hdr->maxVal = val;
+    if(val > fp->hdr->maxVal) fp->hdr->maxVal = val;
     fp->hdr->nBasesCovered += span;
     fp->hdr->sumData += span*val;
     fp->hdr->sumSquared += span*pow(val,2);
